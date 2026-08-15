@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>臺灣出生世代與大一新生人數趨勢</title>
+<style>
+  body{margin:0;background:#f7f8f7;color:#16251d;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif}
+  main{max-width:1500px;margin:12px auto;padding:18px;background:#fff;border:1px solid #e2e8e2;border-radius:14px;box-shadow:0 8px 22px #20371a10}
+  h1{margin:0 0 5px;font-size:26px}.sub{margin:0 0 10px;color:#58665b;line-height:1.5;font-size:15px}
+  .chart-frame{--halo-width:1.2px;position:relative;padding:var(--halo-width);border-radius:14px;background:linear-gradient(135deg,#a70d1a,#fff 48%,#d75963);box-shadow:0 0 3px #b3132466;animation:haloBreathe 2.4s ease-in-out infinite}.chart-frame::before{content:"";position:absolute;inset:calc(var(--halo-width) * -1.5);z-index:-1;border-radius:18px;background:linear-gradient(135deg,#b3132455,#ffffff22,#b3132455);filter:blur(4px);opacity:.35;animation:haloGlow 2.4s ease-in-out infinite}.chart-frame::after{content:"";position:absolute;inset:var(--halo-width);border-radius:9px;background:#fff;z-index:0}@keyframes haloBreathe{0%,100%{box-shadow:0 0 3px #b3132444}50%{box-shadow:0 0 12px #b31324aa}}@keyframes haloGlow{0%,100%{opacity:.28}50%{opacity:.9}}
+  svg{position:relative;z-index:1;width:100%;height:auto;display:block;touch-action:none;background:#fff;border-radius:9px}.grid{stroke:#dfe7df;stroke-width:1}.axis{stroke:#7c8a7e;stroke-width:1.2}.tick{fill:#536055;font-size:13px}.small{fill:#5d695f;font-size:10px}.axis-title{fill:#314235;font-size:14px;font-weight:700}.birth{fill:none;stroke:#2563eb;stroke-width:6.8;stroke-linejoin:round;stroke-linecap:round}.fresh{fill:none;stroke:#2f8f4e;stroke-width:6.8;stroke-linejoin:round;stroke-linecap:round}.fresh-forecast{fill:none;stroke:#2f8f4e;stroke-width:6.8;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:12 9}.note{margin:7px 0 0;color:#556159;font-size:13px;line-height:1.55}.legend-text{fill:#26382b;font-size:13px;font-weight:700}.forecast{stroke:#98a69a;stroke-width:1.2;stroke-dasharray:5 5}.forecast-label{fill:#66736a;font-size:11px}.hover-guide{stroke:#55635a;stroke-width:1.2;stroke-dasharray:4 4}.hover-title{fill:#24352a;font-size:26px;font-weight:700}.hover-birth{fill:#2563eb;font-size:26px;font-weight:700}.hover-fresh{fill:#2f8f4e;font-size:26px;font-weight:700}.hover-event{fill:#41554a;font-size:23px;font-weight:600}
+</style>
+<main>
+  <h1>臺灣出生世代與大一新生人數趨勢</h1>
+  <p class="sub">1978–2025 出生世代；對應約 1996–2043 學年度。單位：千人（K）；藍線為出生人口，綠線為大一新生人數。</p>
+  <div class="chart-frame" id="chartFrame"><svg id="chart" viewBox="0 0 1500 760" role="img" aria-label="出生人口紅線與大一新生綠線的折線圖"></svg></div>
+  <p class="note">X 軸第一排為出生西元年，第二排為約進入大一的學年度。85–114 學年（1996–2025）為教育部實際統計；115–130 學年以綠色虛線表示教育部中推估，131–132 學年尚無官方推估。固定以 18 年差配對，適合比較規模，非精確個人升學率。</p>
+</main>
+<script>
+const d=[
+[1978,410.78,212.16,85],[1979,424.03,231.70,86],[1980,413.88,241.56,87],[1981,414.07,252.32,88],[1982,405.26,272.44,89],
+[1983,383.44,275.91,90],[1984,371.01,266.94,91],[1985,346.21,270.70,92],[1986,309.23,260.45,93],[1987,314.02,262.57,94],
+[1988,342.03,264.96,95],[1989,315.30,266.91,96],[1990,335.62,273.64,97],[1991,321.93,263.15,98],[1992,321.63,268.73,99],
+[1993,325.61,275.62,100],[1994,322.94,277.76,101],[1995,329.58,271.11,102],[1996,325.55,272.03,103],[1997,326.00,269.92,104],
+[1998,271.45,255.38,105],[1999,283.66,240.81,106],[2000,305.31,247.73,107],[2001,260.35,239.26,108],[2002,247.53,228.57,109],
+[2003,227.07,223.17,110],[2004,216.42,201.47,111],[2005,205.85,195.24,112],[2006,204.46,202.32,113],[2007,204.41,205.12,114],
+[2008,198.73,205.99,115],[2009,191.31,200.00,116],[2010,166.89,185.71,117],[2011,196.63,192.74,118],[2012,229.48,220.99,119],
+[2013,199.11,218.79,120],[2014,210.38,207.25,121],[2015,213.60,217.37,122],[2016,208.44,214.34,123],[2017,193.84,204.93,124],
+[2018,181.60,192.36,125],[2019,177.77,185.05,126],[2020,165.25,177.30,127],[2021,153.82,169.55,128],[2022,138.99,157.99,129],
+[2023,135.57,151.13,130],[2024,134.86,null,131],[2025,107.81,null,132]
+];
+const events={
+1978:['中國改革開放啟動'],1979:['第二次石油危機','Volcker 緊縮政策啟動'],1980:['全球通膨與高利率衝擊'],
+1981:['美國衰退加深'],1982:['全球衰退','拉丁美洲債務危機'],1983:['主要經濟體復甦'],
+1984:['美元強勢升值'],1985:['廣場協議（Plaza Accord）'],1986:['油價暴跌'],
+1987:['黑色星期一股災'],1988:['巴塞爾資本協定'],1989:['日本資產泡沫高峰','柏林圍牆倒塌'],
+1990:['波灣危機推升油價','日本泡沫經濟破裂'],1991:['全球衰退','蘇聯解體'],1992:['歐洲匯率機制危機'],
+1993:['烏拉圭回合談判完成'],1994:['墨西哥披索危機'],1995:['WTO 成立'],
+1996:['科技股與全球化擴張'],1997:['亞洲金融危機'],1998:['俄羅斯違約與 LTCM 危機'],
+1999:['歐元啟動','網路泡沫升溫'],2000:['網路泡沫破裂'],2001:['九一一衝擊','中國加入 WTO'],
+2002:['阿根廷主權債務危機','歐元紙鈔與硬幣流通'],2003:['SARS 衝擊亞洲經濟'],2004:['原油價格快速上升'],
+2005:['人民幣匯率改革','油價受颶風衝擊'],2006:['全球房市與信貸擴張'],2007:['次貸危機爆發'],
+2008:['雷曼倒閉','全球金融危機'],2009:['全球衰退','主要央行量化寬鬆'],2010:['歐債危機與希臘紓困'],
+2011:['歐債危機升高','美國主權評等下調'],2012:['歐洲央行「不惜一切代價」'],2013:['縮減購債恐慌'],
+2014:['油價崩跌'],2015:['中國股市震盪與匯率調整'],2016:['英國脫歐公投'],
+2017:['全球同步擴張'],2018:['美中貿易戰升溫'],2019:['全球製造業與貿易走弱'],
+2020:['COVID-19 全球衝擊'],2021:['疫後復甦','供應鏈與通膨壓力'],2022:['俄烏戰爭與能源衝擊','全球升息循環'],
+2023:['銀行業壓力（SVB 等）','高利率持續'],2024:['通膨回落與降息預期','紅海航運干擾'],
+2025:['關稅升高與貿易政策不確定性']
+};
+const svg=document.querySelector('#chart'),frame=document.querySelector('#chartFrame'),ns='http://www.w3.org/2000/svg';
+const L=88,R=30,T=34,B=102,VW=1500,VH=760,W=VW-L-R,H=VH-T-B,MIN=50,MAX=450;
+const el=(n,a={},txt='')=>{const e=document.createElementNS(ns,n);Object.entries(a).forEach(([k,v])=>e.setAttribute(k,v));e.textContent=txt;svg.appendChild(e);return e};
+const x=i=>L+i*W/(d.length-1),y=v=>T+H*(1-(v-MIN)/(MAX-MIN));
+for(let v=50;v<=450;v+=50){el('line',{x1:L,y1:y(v),x2:VW-R,y2:y(v),class:'grid'});el('text',{x:L-12,y:y(v)+4,'text-anchor':'end',class:'tick'},v+' K')}
+el('line',{x1:L,y1:T,x2:L,y2:T+H,class:'axis'});el('line',{x1:L,y1:T+H,x2:VW-R,y2:T+H,class:'axis'});
+el('text',{x:24,y:T+H/2,transform:`rotate(-90 24 ${T+H/2})`,class:'axis-title','text-anchor':'middle'},'人數（K）');
+const boundary=(x(29)+x(30))/2;
+el('line',{x1:boundary,y1:T,x2:boundary,y2:T+H,class:'forecast'});
+el('text',{x:boundary+6,y:T+14,class:'forecast-label'},'115學年起：教育部中推估');
+const poly=(rows,idx,cls)=>el('polyline',{points:rows.map((r,i)=>r[idx]===null?null:`${x(d.indexOf(r))},${y(r[idx])}`).filter(Boolean).join(' '),class:cls});
+poly(d,1,'birth');poly(d.slice(0,30),2,'fresh');poly(d.slice(29,46),2,'fresh-forecast');
+d.forEach((r,i)=>{el('circle',{cx:x(i),cy:y(r[1]),r:4.8,fill:'#2563eb'});if(r[2]!==null){const forecast=r[3]>=115;el('circle',{cx:x(i),cy:y(r[2]),r:4.8,fill:forecast?'#fff':'#2f8f4e',stroke:forecast?'#2f8f4e':'none','stroke-width':forecast?2:0})}});
+d.forEach((r,i)=>{const yy=T+H+18,schoolY=yy+(i%2===0?17:33);el('line',{x1:x(i),y1:T+H,x2:x(i),y2:T+H+5,class:'axis'});el('text',{x:x(i),y:yy,class:'small','text-anchor':'middle'},r[0]);el('text',{x:x(i),y:schoolY,class:'small','text-anchor':'middle'},r[3]+'學年')});
+el('text',{x:(L+VW-R)/2,y:VH-9,class:'axis-title','text-anchor':'middle'},'出生年（西元）／約進入大一之學年度');
+const lx=L+14,ly=T+H-78;
+el('rect',{x:lx-9,y:ly-18,width:260,height:62,rx:6,fill:'#ffffff',opacity:.9,stroke:'#d8e0d8'});
+el('line',{x1:lx,y1:ly,x2:lx+30,y2:ly,stroke:'#2563eb','stroke-width':4,'stroke-linecap':'round'});
+el('text',{x:lx+40,y:ly+5,class:'legend-text'},'出生人口');
+el('line',{x1:lx,y1:ly+27,x2:lx+30,y2:ly+27,stroke:'#2f8f4e','stroke-width':4,'stroke-linecap':'round'});
+el('text',{x:lx+40,y:ly+32,class:'legend-text'},'大一新生人數');
+const hoverArea=el('rect',{x:L,y:T,width:W,height:H,fill:'transparent',style:'cursor:crosshair'});
+const guide=el('line',{x1:L,y1:T,x2:L,y2:T+H,class:'hover-guide',visibility:'hidden'});
+const hoverBirth=el('circle',{cx:L,cy:T,r:8,fill:'#fff',stroke:'#2563eb','stroke-width':4,visibility:'hidden'});
+const hoverFresh=el('circle',{cx:L,cy:T,r:8,fill:'#fff',stroke:'#2f8f4e','stroke-width':4,visibility:'hidden'});
+const tip=el('g',{visibility:'hidden'}),tipBg=document.createElementNS(ns,'rect'),tipTitle=document.createElementNS(ns,'text'),tipBirth=document.createElementNS(ns,'text'),tipFresh=document.createElementNS(ns,'text'),tipEvent1=document.createElementNS(ns,'text'),tipEvent2=document.createElementNS(ns,'text');
+tipBg.setAttribute('width',540);tipBg.setAttribute('height',176);tipBg.setAttribute('rx',10);tipBg.setAttribute('fill','#ffffff');tipBg.setAttribute('stroke','#cbd7cc');tipBg.setAttribute('stroke-width','2');tipBg.setAttribute('opacity','.97');
+tipTitle.setAttribute('class','hover-title');tipBirth.setAttribute('class','hover-birth');tipFresh.setAttribute('class','hover-fresh');tipEvent1.setAttribute('class','hover-event');tipEvent2.setAttribute('class','hover-event');
+tip.append(tipBg,tipTitle,tipBirth,tipFresh,tipEvent1,tipEvent2);
+const setText=(node,xPos,yPos,value)=>{node.setAttribute('x',xPos);node.setAttribute('y',yPos);node.textContent=value};
+function showHover(event){
+  const box=svg.getBoundingClientRect(),px=(event.clientX-box.left)*VW/box.width;
+  const i=Math.max(0,Math.min(d.length-1,Math.round((px-L)*(d.length-1)/W))),r=d[i],xx=x(i),tx=xx>VW-580?xx-560:xx+14,ty=T+22,yearEvents=events[r[0]]||[];
+  guide.setAttribute('x1',xx);guide.setAttribute('x2',xx);guide.setAttribute('visibility','visible');
+  hoverBirth.setAttribute('cx',xx);hoverBirth.setAttribute('cy',y(r[1]));hoverBirth.setAttribute('visibility','visible');
+  hoverFresh.setAttribute('cx',xx);if(r[2]!==null){hoverFresh.setAttribute('cy',y(r[2]));hoverFresh.setAttribute('visibility','visible')}else{hoverFresh.setAttribute('visibility','hidden')};
+  tip.setAttribute('transform','translate('+tx+' '+ty+')');tip.setAttribute('visibility','visible');
+  setText(tipTitle,18,31,'出生 '+r[0]+' 年／'+r[3]+' 學年入學');
+  setText(tipBirth,18,63,'出生人口：'+r[1].toFixed(2)+' K');
+  setText(tipFresh,18,95,r[2]===null?'大一新生：尚無官方推估':'大一新生：'+r[2].toFixed(2)+' K'+(r[3]>=115?'（中推估）':''));
+  setText(tipEvent1,18,128,'經濟事件：'+(yearEvents[0]||'—'));
+  setText(tipEvent2,18,158,yearEvents[1]||'');
+}
+function hideHover(){guide.setAttribute('visibility','hidden');hoverBirth.setAttribute('visibility','hidden');hoverFresh.setAttribute('visibility','hidden');tip.setAttribute('visibility','hidden')}
+hoverArea.addEventListener('pointermove',showHover);hoverArea.addEventListener('pointerleave',hideHover);
+</script>
+</html>
